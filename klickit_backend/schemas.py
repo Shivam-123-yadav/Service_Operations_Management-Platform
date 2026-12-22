@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 BranchName = Literal["Andheri", "Thane", "Dadar", "Vashi"]
+RoleName = Literal["admin", "branch_user", "viewer"]
 JobStatusName = Literal[
     "Pending", "Ready", "Approved Pending", "Approved", "Closed", "Rejected"
 ]
@@ -32,8 +33,93 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class AdminUserInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=1, max_length=150)
+    email: str = Field(default="", max_length=254)
+    phone: str = Field(default="", max_length=15)
+    branch: BranchName | None = None
+    role: RoleName = "branch_user"
+    first_name: str = Field(default="", max_length=150)
+    last_name: str = Field(default="", max_length=150)
+    is_active: bool = True
+    is_staff: bool = False
+    is_superuser: bool = False
+    password: str = Field(min_length=8)
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("This field may not be blank.")
+        return value
+
+
+class AdminUserPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str | None = Field(default=None, min_length=1, max_length=150)
+    email: str | None = Field(default=None, max_length=254)
+    phone: str | None = Field(default=None, max_length=15)
+    branch: BranchName | None = None
+    role: RoleName | None = None
+    first_name: str | None = Field(default=None, max_length=150)
+    last_name: str | None = Field(default=None, max_length=150)
+    is_active: bool | None = None
+    is_staff: bool | None = None
+    is_superuser: bool | None = None
+    password: str | None = Field(default=None, min_length=8)
+
+    @field_validator(
+        "email",
+        "phone",
+        "role",
+        "first_name",
+        "last_name",
+        "is_active",
+        "is_staff",
+        "is_superuser",
+        mode="before",
+    )
+    @classmethod
+    def reject_null_values(cls, value):
+        if value is None:
+            raise ValueError("This field may not be null.")
+        return value
+
+    @field_validator("username")
+    @classmethod
+    def clean_username(cls, value: str | None) -> str | None:
+        if value is not None:
+            value = value.strip()
+            if not value:
+                raise ValueError("This field may not be blank.")
+        return value
+
+
+class AdminUserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    email: str
+    phone: str
+    branch: str | None
+    role: str
+    first_name: str
+    last_name: str
+    is_active: bool
+    is_staff: bool
+    is_superuser: bool
+    date_joined: datetime
+    created_at: datetime
+    updated_at: datetime
+
+
 class JobSheetInput(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True)
 
     job_no: str = Field(alias="jobNo", min_length=1, max_length=50)
     branch: BranchName
@@ -66,7 +152,7 @@ class JobSheetInput(BaseModel):
 
 
 class JobSheetPatch(BaseModel):
-    model_config = ConfigDict(populate_by_name=True, extra="forbid")
+    model_config = ConfigDict(populate_by_name=True)
 
     job_no: str | None = Field(default=None, alias="jobNo", min_length=1, max_length=50)
     branch: BranchName | None = None
@@ -119,6 +205,13 @@ class JobSheetResponse(BaseModel):
         if value in ("Paid", "Unpaid", "NA", None, ""):
             return value or None
         return "Unpaid"
+
+
+class JobSheetPage(BaseModel):
+    count: int
+    next: str | None
+    previous: str | None
+    results: list[JobSheetResponse]
 
 
 class EmployeeResponse(BaseModel):

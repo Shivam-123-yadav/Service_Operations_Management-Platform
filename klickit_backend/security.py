@@ -123,7 +123,7 @@ def check_job_access(user: User, job, method: str) -> None:
 def visible_jobs_query(query, user: User):
     require_read_access(user)
     if (
-        user.role not in {"admin", "viewer"}
+        user.role != "admin"
         and user.branch
         and user.branch != "Andheri"
     ):

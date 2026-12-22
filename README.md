@@ -133,6 +133,8 @@ Examples:
 /api/auth/login/
 /api/auth/logout/
 /api/auth/employees/
+/api/admin/users/ (admin-only user management)
+/admin/ (FastAPI user administration page)
 
 /api/generic/jobsheets/
 /api/generic/jobsheets/<id>/
@@ -181,6 +183,8 @@ export DATABASE_URL="mysql+pymysql://USER:PASSWORD@localhost:3306/DATABASE"
 The API maps the existing Django `accounts_user` and `jobsheets_jobsheet` tables, so it can use existing records without converting their schema. A fresh database creates those tables on startup. Existing Django password hashes remain usable.
 
 Create the first administrator for a new database with `python create_admin.py` from `klickit_backend`; the script prompts for credentials and assigns the admin role.
+
+The former Django admin's model-management operations are available at `/admin/` and through the authenticated endpoints in `/api/admin/users/` and the existing job-sheet CRUD endpoints. The admin page accepts the administrator's Bearer token; `/docs` provides interactive access to all API operations. Seed the original sample jobs with `python seed_jobsheets.py`.
 
 ### 4. Start the FastAPI server
 
