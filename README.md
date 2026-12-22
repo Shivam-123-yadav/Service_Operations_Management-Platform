@@ -1,4 +1,4 @@
-# KLICKIT Job Sheet Dashboard
+# Service Operations Management Platform Dashboard
 
 A full-stack job sheet management system for tracking branch-wise work orders, job statuses, repair status, ETA management, and analytics. The project combines a React + Vite frontend with a FastAPI backend and SQL database.
 
