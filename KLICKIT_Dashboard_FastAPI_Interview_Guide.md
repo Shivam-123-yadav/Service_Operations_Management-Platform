@@ -2,11 +2,7 @@
 
 > Is guide mein backend ko **FastAPI** ke hisaab se explain kiya gaya hai. Frontend (React + Vite) wahi hai jo aapke repo mein hai.
 >
-> **Zaroori note:** Aapke GitHub repo mein abhi backend **Django** mein hai. Agar interviewer GitHub kholega to Django code dikhega. Isliye do safe options hain:
-> 1. Backend ko actually FastAPI mein port kar do (main isme madad kar sakta hoon), **ya**
-> 2. Interview mein bolo: *"Original version Django mein tha, maine same backend ko FastAPI mein bhi rebuild kiya/design kiya hai."*
->
-> Jo aap actually bana chuke ho wahi claim karo — code aur aapki baat match honi chahiye.
+> **Implementation note:** Backend ab `klickit_backend/main.py` ke FastAPI app, SQLAlchemy models, Pydantic schemas aur PyJWT auth se chalta hai. `README.md` aur source code implementation ke liye authoritative hain. Is guide mein kuch purane/proposed design examples (jaise Alembic, bcrypt, aur alag `app/routers` layout) hain; unhe implemented features ke roop mein claim na karein.
 
 ---
 

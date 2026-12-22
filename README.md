@@ -1,6 +1,6 @@
 # KLICKIT Job Sheet Dashboard
 
-A full-stack job sheet management system for tracking branch-wise work orders, job statuses, repair status, ETA management, and analytics. The project combines a React + Vite frontend with a Django REST API backend and MySQL database.
+A full-stack job sheet management system for tracking branch-wise work orders, job statuses, repair status, ETA management, and analytics. The project combines a React + Vite frontend with a FastAPI backend and SQL database.
 
 ## Overview
 
@@ -39,17 +39,14 @@ This application is designed to manage and monitor job sheets across multiple br
 - JavaScript (ES modules)
 
 ### Backend
-- Django 5.0
-- Django REST Framework
-- Django CORS Headers
-- Django Filter
-- SimpleJWT
-- drf-spectacular
-- MySQL client
-- Pillow
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- Uvicorn
+- PyJWT
 
 ### Database
-- MySQL
+- SQLite for local development; MySQL is supported
 
 ### Tools / Integrations
 - JWT authentication
@@ -79,11 +76,12 @@ This application is designed to manage and monitor job sheets across multiple br
 │   ├── css/
 │   └── js/
 └── klickit_backend/
-    ├── manage.py
-    ├── requirements.txt
-    ├── accounts/
-    ├── jobsheets/
-    └── klickit_backend/
+    ├── main.py
+    ├── database.py
+    ├── models.py
+    ├── schemas.py
+    ├── security.py
+    └── requirements.txt
 ```
 
 ## Features
@@ -136,6 +134,11 @@ Examples:
 /api/auth/logout/
 /api/auth/employees/
 
+/api/generic/jobsheets/
+/api/generic/jobsheets/<id>/
+/api/generic/jobsheets/stats/
+/api/generic/branches/
+
 /api/apiview/jobsheets/
 /api/apiview/jobsheets/<id>/
 /api/apiview/jobsheets/stats/
@@ -162,34 +165,33 @@ pip install -r requirements.txt
 
 ### 3. Database configuration
 
-Update the MySQL connection in:
-
-- `klickit_backend/klickit_backend/settings.py`
-
-Make sure your MySQL database exists and credentials match your local or server environment.
-
-### 4. Run migrations
+Set `DATABASE_URL` before starting the API. SQLite is used by default for local development:
 
 ```bash
-python manage.py migrate
+export DATABASE_URL="sqlite:///./db.sqlite3"
+export JWT_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 ```
 
-### 5. Create admin user (optional)
+For MySQL, use a SQLAlchemy URL and provide the database credentials through environment variables:
 
 ```bash
-python manage.py createsuperuser
+export DATABASE_URL="mysql+pymysql://USER:PASSWORD@localhost:3306/DATABASE"
 ```
 
-### 6. Start Django server
+The API maps the existing Django `accounts_user` and `jobsheets_jobsheet` tables, so it can use existing records without converting their schema. A fresh database creates those tables on startup. Existing Django password hashes remain usable.
+
+Create the first administrator for a new database with `python create_admin.py` from `klickit_backend`; the script prompts for credentials and assigns the admin role.
+
+### 4. Start the FastAPI server
 
 ```bash
-python manage.py runserver
+uvicorn main:app --reload --host 127.0.0.1 --port 3002
 ```
 
-Default backend URL:
+The server runs at `http://127.0.0.1:3002`, matching the Vite `/api` proxy; interactive API documentation is available at `/docs`. Set `JWT_SECRET_KEY` to a long, random value before starting the server.
 
 ```bash
-http://127.0.0.1:8000
+http://127.0.0.1:3002
 ```
 
 ### 7. Frontend setup
@@ -218,7 +220,8 @@ The production build is generated in the Vite output directory and can be served
 ## Notes
 
 - The backend is configured for production-like CORS and trusted origins.
-- The project uses MySQL for the main database, while the current development configuration can be adjusted for SQLite or cloud database usage.
+- `CORS_ALLOWED_ORIGINS` can override the default production origins as a comma-separated list.
+- The database can be configured with a SQLAlchemy `DATABASE_URL`; local development defaults to SQLite.
 - `frontend_bk` contains an older static HTML/JS version and can be treated as a legacy backup or reference.
 - The app includes custom business logic for status handling such as `Closed`, `Rejected`, `Advance Paid`, and `is_repaired` tracking.
 
