@@ -147,6 +147,8 @@ Examples:
 /api/apiview/branches/
 ```
 
+The `/api/generic/` jobsheet list keeps Django REST Framework's paginated response shape (`count`, `next`, `previous`, `results`) and accepts `?page=...`; `/api/apiview/` keeps its unpaginated array response.
+
 ## Environment Setup
 
 ### 1. Clone the project
